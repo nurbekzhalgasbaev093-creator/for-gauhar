@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>для тебя Гаухар</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 42%, #3a0714 0%, #140207 55%, #070103 100%);
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Верхний заголовок с курсором */
+    .header {
+      text-align: center;
+      padding-top: 22px;
+      font-size: 20px;
+      font-weight: 400;
+      color: #f3d5dc;
+      letter-spacing: 0.5px;
+      z-index: 2;
+    }
+
+    .cursor {
+      display: inline-block;
+      margin-left: 3px;
+      color: #ff6b8b;
+      animation: blink 0.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Холст с цветком */
+    #canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Окно с кодом снизу */
+    .code-window {
+      position: relative;
+      z-index: 2;
+      margin: 0 16px 20px;
+      background: rgba(14, 14, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      color: #9aa0a6;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .code-title {
+      margin-left: 6px;
+    }
+
+    .code-body {
+      padding: 12px 14px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #d6deeb;
+      white-space: pre;
+      min-height: 78px;
+      overflow: hidden;
+    }
+
+    .ln { color: #4b5563; margin-right: 10px; }
+    .kw { color: #c792ea; }
+    .fn { color: #82aaff; }
+    .str { color: #ecc48d; }
+    .num { color: #f78c6c; }
+  </style>
+</head>
+<body>
+
+  <div class="header"><span id="titleText"></span><span class="cursor">|</span></div>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="code-window">
+    <div class="code-bar">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="code-title">bloom.py — main()</span>
+    </div>
+    <div class="code-body" id="codeBody"></div>
+  </div>
+
+  <script>
+    // Сообщаем Telegram, что Mini App готово и раскрываем на весь экран
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    // Печатающийся заголовок сверху
+    const titleStr = "для тебя Гаухар:";
+    const titleEl = document.getElementById("titleText");
+    let charIndex = 0;
+    function typeTitle() {
+      if (charIndex <= titleStr.length) {
+        titleEl.textContent = titleStr.slice(0, charIndex);
+        charIndex++;
+        setTimeout(typeTitle, 90);
+      }
+    }
+    typeTitle();
+
+    // Код в окне снизу (меняется по кругу, как в видео)
+    const codeSnippets = [
+      `<span class="ln">41</span>screen = Screen(title=<span class="str">"для тебя Гаухар:"</span>)\n<span class="ln">42</span><span class="kw">while</span> screen.open:\n<span class="ln">43</span>    t = screen.time % <span class="num">15</span>`,
+      `<span class="ln"> 6</span><span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):\n<span class="ln"> 7</span>    k, length = LAYERS[layer]\n<span class="ln"> 8</span>    phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.07</span>`,
+      `<span class="ln"> 9</span>    tilt = mix(<span class="num">0.06</span>, <span class="num">0.30</span> + layer * <span class="num">0.21</span>, ease(bloom))\n<span class="ln">10</span>    a = tilt + curl(layer, bloom) * u * u\n<span class="ln">11</span>    draw_text(<span class="str">"для тебя Гаухар"</span>, a, phi)`
+    ];
+    const codeBody = document.getElementById("codeBody");
+    let snippetIdx = 0;
+    function updateCode() {
+      codeBody.innerHTML = codeSnippets[snippetIdx];
+      snippetIdx = (snippetIdx + 1) % codeSnippets.length;
+    }
+    updateCode();
+    setInterval(updateCode, 3500);
+
+    // Настройка Canvas
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    let w, h, cx, cy;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      cx = w / 2;
+      cy = h * 0.44;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Плавающие светящиеся частицы на фоне
+    const particles = Array.from({ length: 28 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 1.5 + Math.random() * 3.5,
+      vy: 0.25 + Math.random() * 0.55,
+      vx: (Math.random() - 0.5) * 0.3,
+      alpha: 0.15 + Math.random() * 0.45
+    }));
+
+    const phrase = "для тебя Гаухар";
+    const LAYERS = [
+      { count: 5, radius: 75,  color: [255, 110, 140], angleOffset: 0.1 },
+      { count: 7, radius: 120, color: [230, 50,  85],  angleOffset: 0.45 },
+      { count: 9, radius: 165, color: [175, 25,  55],  angleOffset: 0.25 }
+    ];
+
+    let startTime = performance.now();
+
+    function easeOutCubic(x) {
+      return 1 - Math.pow(1 - x, 3);
+    }
+
+    function drawFrame(now) {
+      const elapsed = (now - startTime) / 1000;
+      const cycle = elapsed % 14; // цикл 14 секунд: распускается -> дышит -> заново
+      const bloomRaw = Math.min(cycle / 5.5, 1);
+      const bloom = easeOutCubic(bloomRaw);
+      const breathe = 1 + Math.sin(elapsed * 1.4) * 0.03;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Мягкое свечение в центре
+      const glow = ctx.createRadialGradient(cx, cy, 5, cx, cy, 210 * bloom + 30);
+      glow.addColorStop(0, "rgba(255, 70, 110, 0.35)");
+      glow.addColorStop(0.5, "rgba(180, 20, 50, 0.14)");
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Рисуем частицы
+      particles.forEach(p => {
+        p.y -= p.vy;
+        p.x += p.vx;
+        if (p.y < -10) {
+          p.y = h + 10;
+          p.x = Math.random() * w;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 120, 150, ${p.alpha})`;
+        ctx.fill();
+      });
+
+      // Рисуем лепестки из текста
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const scaleFactor = Math.min(w, h) / 430;
+      const rot = elapsed * 0.12;
+
+      for (let l = LAYERS.length - 1; l >= 0; l--) {
+        const layer = LAYERS[l];
+        const maxR = layer.radius * scaleFactor * bloom * breathe;
+
+        for (let i = 0; i < layer.count; i++) {
+          const baseAngle = (Math.PI * 2 * i) / layer.count + layer.angleOffset + rot * (l % 2 === 0 ? 1 : -0.7);
+
+          // Несколько колец текста внутри каждого лепестка
+          const rings = 9;
+          for (let r = 1; r <= rings; r++) {
+            const u = r / rings; // от 0 (центр) к 1 (край лепестка)
+            const dist = u * maxR;
+            const spread = Math.sin(u * Math.PI) * 0.38; // ширина лепестка
+
+            const cols = Math.max(1, Math.round(spread * 14));
+            for (let c = -cols; c <= cols; c++) {
+              const offsetAngle = (c / Math.max(cols, 1)) * spread;
+              const angle = baseAngle + offsetAngle;
+
+              const x = cx + Math.cos(angle) * dist;
+              const y = cy + Math.sin(angle) * dist;
+
+              const edgeFade = Math.sin(u * Math.PI);
+              const alpha = (0.28 + 0.72 * edgeFade) * (0.4 + 0.6 * bloom);
+
+              const [cr, cg, cb] = layer.color;
+              const highlight = u > 0.72 ? 55 : 0;
+              ctx.fillStyle = `rgba(${Math.min(255, cr + highlight)}, ${Math.min(255, cg + highlight)}, ${Math.min(255, cb + highlight)}, ${alpha.toFixed(2)})`;
+
+              const fontSize = Math.max(6, Math.round((6.5 + u * 3.5) * scaleFactor));
+              ctx.font = `bold ${fontSize}px "Courier New", monospace`;
+
+              const word = phrase.split(" ")[(r + c + 10) % 3];
+              ctx.save();
+              ctx.translate(x, y);
+              ctx.rotate(angle + Math.PI / 2);
+              ctx.fillText(word, 0, 0);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      // Светящаяся сердцевина
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4 * bloom + 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffe5b4";
+      ctx.shadowColor = "#ffbe55";
+      ctx.shadowBlur = 14;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      requestAnimationFrame(drawFrame);
+    }
+
+    requestAnimationFrame(drawFrame);
+  </script>
+</body>
+</html>
