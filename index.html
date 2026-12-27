@@ -3,17 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>для тебя Гаухар</title>
+  <title>для тебя</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      background: radial-gradient(circle at 50% 42%, #2c0610 0%, #100206 58%, #050102 100%);
+      background: radial-gradient(circle at 50% 42%, #2a0610 0%, #0d0105 58%, #040001 100%);
       color: #fff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       height: 100vh;
@@ -28,10 +24,10 @@
       padding-top: 24px;
       font-size: 20px;
       font-weight: 400;
-      color: #f6d5dd;
+      color: #f8d7df;
       letter-spacing: 0.4px;
       z-index: 2;
-      text-shadow: 0 0 18px rgba(255, 80, 120, 0.45);
+      text-shadow: 0 0 18px rgba(255, 70, 110, 0.5);
     }
 
     .cursor {
@@ -46,7 +42,7 @@
       50%, 100% { opacity: 0; }
     }
 
-    #canvas {
+    #scene {
       position: fixed;
       inset: 0;
       width: 100%;
@@ -77,11 +73,7 @@
       color: #9aa0a6;
     }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
     .dot.red { background: #ff5f56; }
     .dot.yellow { background: #ffbd2e; }
     .dot.green { background: #27c93f; }
@@ -107,8 +99,7 @@
 <body>
 
   <div class="header"><span id="titleText"></span><span class="cursor">|</span></div>
-
-  <canvas id="canvas"></canvas>
+  <canvas id="scene"></canvas>
 
   <div class="code-window">
     <div class="code-bar">
@@ -127,22 +118,22 @@
     }
 
     // Печатающийся заголовок
-    const titleStr = "для тебя Гаухар:";
+    const titleStr = "для тебя:";
     const titleEl = document.getElementById("titleText");
     let charIndex = 0;
     function typeTitle() {
       if (charIndex <= titleStr.length) {
         titleEl.textContent = titleStr.slice(0, charIndex++);
-        setTimeout(typeTitle, 85);
+        setTimeout(typeTitle, 95);
       }
     }
     typeTitle();
 
     // Код снизу
     const codeSnippets = [
-      `<span class="ln">41</span>screen = Screen(title=<span class="str">"для тебя Гаухар:"</span>)\n<span class="ln">42</span><span class="kw">while</span> screen.open:\n<span class="ln">43</span>    t = screen.time % <span class="num">15</span>`,
+      `<span class="ln">41</span>screen = Screen(title=<span class="str">"для тебя:"</span>)\n<span class="ln">42</span><span class="kw">while</span> screen.open:\n<span class="ln">43</span>    t = screen.time % <span class="num">15</span>`,
       `<span class="ln"> 6</span><span class="kw">def</span> <span class="fn">petal</span>(layer, i, u, v, bloom):\n<span class="ln"> 7</span>    k, length = LAYERS[layer]\n<span class="ln"> 8</span>    phi = <span class="num">2</span> * math.pi * i / k + layer * <span class="num">0.07</span>`,
-      `<span class="ln"> 9</span>    tilt = mix(<span class="num">0.06</span>, <span class="num">0.30</span> + layer * <span class="num">0.21</span>, ease(bloom))\n<span class="ln">10</span>    a = tilt + curl(layer, bloom) * u * u\n<span class="ln">11</span>    render_bloom(<span class="str">"для тебя Гаухар"</span>, a, phi)`
+      `<span class="ln"> 9</span>    tilt = mix(<span class="num">0.06</span>, <span class="num">0.30</span> + layer * <span class="num">0.21</span>, ease(bloom))\n<span class="ln">10</span>    a = tilt + curl(layer, bloom) * u * u\n<span class="ln">11</span>    render_bloom(a, phi)`
     ];
     const codeBody = document.getElementById("codeBody");
     let snippetIdx = 0;
@@ -153,13 +144,25 @@
     updateCode();
     setInterval(updateCode, 3500);
 
-    // Холст с оптимизацией под 60 FPS
-    const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d", { alpha: true });
+    // Холст
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
 
-    let w = 0, h = 0, cx = 0, cy = 0, dpr = 1;
+    // Мягкое фоновое свечение
+    const glowCanvas = document.createElement("canvas");
+    glowCanvas.width = 256;
+    glowCanvas.height = 256;
+    const gctx = glowCanvas.getContext("2d");
+    const gg = gctx.createRadialGradient(128, 128, 4, 128, 128, 128);
+    gg.addColorStop(0, "rgba(255, 55, 100, 0.50)");
+    gg.addColorStop(0.45, "rgba(180, 15, 50, 0.18)");
+    gg.addColorStop(1, "rgba(0, 0, 0, 0)");
+    gctx.fillStyle = gg;
+    gctx.fillRect(0, 0, 256, 256);
+
+    let w = 0, h = 0, cx = 0, cy = 0;
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = w * dpr;
@@ -171,164 +174,117 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // Создаём заранее текстуру одного мягкого светящегося шарика (для скорости)
-    const glowCanvas = document.createElement("canvas");
-    glowCanvas.width = 256;
-    glowCanvas.height = 256;
-    const gctx = glowCanvas.getContext("2d");
-    const gg = gctx.createRadialGradient(128, 128, 2, 128, 128, 128);
-    gg.addColorStop(0, "rgba(255, 65, 105, 0.42)");
-    gg.addColorStop(0.45, "rgba(180, 20, 55, 0.16)");
-    gg.addColorStop(1, "rgba(0, 0, 0, 0)");
-    gctx.fillStyle = gg;
-    gctx.fillRect(0, 0, 256, 256);
-
-    // Плавающие частицы
-    const particles = Array.from({ length: 24 }, () => ({
+    // Искры
+    const particles = Array.from({ length: 26 }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
-      r: 1.5 + Math.random() * 2.8,
-      vy: 0.25 + Math.random() * 0.45,
+      r: 1.2 + Math.random() * 2.5,
+      vy: 0.25 + Math.random() * 0.55,
       vx: (Math.random() - 0.5) * 0.25,
-      alpha: 0.2 + Math.random() * 0.45
+      a: 0.2 + Math.random() * 0.45
     }));
 
-    // Слой лепестков: от внешних к внутренним
-    const LAYERS = [
-      { count: 7, radius: 1.00, tilt: 1.05, curl: 0.55, offset: 0.0,  rows: 6 },
-      { count: 6, radius: 0.80, tilt: 0.85, curl: 0.48, offset: 0.45, rows: 5 },
-      { count: 5, radius: 0.60, tilt: 0.65, curl: 0.40, offset: 0.20, rows: 5 },
-      { count: 4, radius: 0.40, tilt: 0.45, curl: 0.30, offset: 0.70, rows: 4 }
+    // Слои розы (чистые градиенты от внешних к внутренним)
+    const layers = [
+      { count: 7, len: 1.00, wid: 0.62, rotSpeed: 0.08, offset: 0.0,  c1: "#5e0920", c2: "#b8143d", c3: "#ff6e8c" },
+      { count: 6, len: 0.80, wid: 0.52, rotSpeed: -0.09, offset: 0.5, c1: "#700b26", c2: "#d41e4d", c3: "#ff8ba3" },
+      { count: 5, len: 0.58, wid: 0.42, rotSpeed: 0.11, offset: 0.25, c1: "#850f2e", c2: "#eb2f5b", c3: "#ffa6b9" },
+      { count: 4, len: 0.37, wid: 0.30, rotSpeed: -0.14, offset: 0.7, c1: "#991235", c2: "#ff4d75", c3: "#ffd1dc" }
     ];
-
-    const words = ["для", "тебя", "Гаухар"];
-
-    // Заранее генерируем список точек цветка один раз, чтобы не считать каждый кадр лишнее
-    const points = [];
-    LAYERS.forEach((layer, lIdx) => {
-      for (let i = 0; i < layer.count; i++) {
-        const basePhi = (Math.PI * 2 * i) / layer.count + layer.offset;
-        for (let r = 1; r <= layer.rows; r++) {
-          const u = r / layer.rows;
-          // Количество символов по ширине лепестка (шире в середине, уже к кончику)
-          const halfCols = Math.max(1, Math.round(Math.sin(u * Math.PI * 0.92) * (3.2 - lIdx * 0.35)));
-          for (let c = -halfCols; c <= halfCols; c++) {
-            const v = halfCols === 0 ? 0 : c / halfCols;
-            const edgeFactor = Math.abs(v) * 0.5 + u * 0.5;
-            const word = words[(i + r + Math.abs(c) + lIdx) % words.length];
-            points.push({
-              lIdx,
-              layer,
-              basePhi,
-              u,
-              v,
-              edgeFactor,
-              word
-            });
-          }
-        }
-      }
-    });
 
     function easeOutCubic(t) {
       return 1 - Math.pow(1 - t, 3);
     }
 
+    function drawPetal(length, width, c1, c2, c3, bloom) {
+      const l = length * (0.18 + 0.82 * bloom);
+      const wdt = width * (0.28 + 0.72 * bloom);
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-wdt, -l * 0.32, -wdt * 0.92, -l * 0.95, 0, -l);
+      ctx.bezierCurveTo(wdt * 0.92, -l * 0.95, wdt, -l * 0.32, 0, 0);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(0, 0, 0, -l);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(0.58, c2);
+      grad.addColorStop(1, c3);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255, 220, 230, 0.38)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
     const startTime = performance.now();
 
-    function draw(now) {
-      const elapsed = (now - startTime) * 0.001;
-      const cycle = elapsed % 16;
-      const bloom = easeOutCubic(Math.min(cycle / 5.0, 1));
-      const breathe = 1 + Math.sin(elapsed * 1.5) * 0.035;
-      const spin = elapsed * 0.22;
+    function frame(now) {
+      const t = (now - startTime) * 0.001;
+      const cycle = t % 15;
+      const bloom = easeOutCubic(Math.min(cycle / 4.2, 1));
+      const breathe = 1 + Math.sin(t * 1.4) * 0.03;
 
       ctx.clearRect(0, 0, w, h);
 
-      const scale = Math.min(w, h) * 0.40 * breathe;
+      const size = Math.min(w, h) * 0.38 * breathe;
 
-      // Свечение под цветком (одной картинкой — очень быстро)
-      const gSize = scale * (1.8 + bloom * 1.2);
+      // Свечение
+      const gSize = size * (2.2 + bloom * 1.1);
       ctx.drawImage(glowCanvas, cx - gSize * 0.5, cy - gSize * 0.5, gSize, gSize);
 
-      // Частицы на фоне
+      // Частицы
       ctx.fillStyle = "#ff8fa3";
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.y -= p.vy;
         p.x += p.vx;
-        if (p.y < -8) {
-          p.y = h + 8;
+        if (p.y < -10) {
+          p.y = h + 10;
           p.x = Math.random() * w;
         }
-        ctx.globalAlpha = p.alpha;
+        ctx.globalAlpha = p.a;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      // Сортировка и отрисовка точек цветка БЕЗ save()/rotate()/restore()
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const baseFont = Math.max(8, Math.round(scale * 0.082));
-      ctx.font = `600 ${baseFont}px "Courier New", monospace`;
+      // Роза
+      ctx.save();
+      ctx.translate(cx, cy);
 
-      const tiltX = 0.62 + Math.sin(elapsed * 0.4) * 0.06;
-      const renderList = [];
+      for (let l = 0; l < layers.length; l++) {
+        const L = layers[l];
+        const step = (Math.PI * 2) / L.count;
+        const baseRot = t * L.rotSpeed + L.offset;
 
-      for (let i = 0; i < points.length; i++) {
-        const p = points[i];
-        const L = p.layer;
-
-        const open = (0.12 + 0.88 * bloom);
-        const petalAngle = L.tilt * open + L.curl * p.u * p.u * open;
-        const r = L.radius * p.u * Math.sin(petalAngle) * 1.05;
-        const zLocal = L.radius * p.u * Math.cos(petalAngle) * 0.65;
-
-        const spreadWidth = Math.sin(p.u * Math.PI) * 0.46 * L.radius;
-        const phi = p.basePhi + spin + p.v * spreadWidth;
-
-        // 3D-координаты
-        const x3 = Math.cos(phi) * r;
-        const y3 = Math.sin(phi) * r * tiltX - zLocal * (1 - tiltX * 0.5);
-        const depth = Math.sin(phi) * r;
-
-        renderList.push({
-          x: cx + x3 * scale,
-          y: cy + y3 * scale,
-          depth,
-          edge: p.edgeFactor,
-          u: p.u,
-          word: p.word,
-          alpha: (0.28 + 0.72 * (depth * 0.5 + 0.5)) * (0.35 + 0.65 * bloom)
-        });
+        for (let i = 0; i < L.count; i++) {
+          ctx.save();
+          ctx.rotate(baseRot + i * step);
+          drawPetal(size * L.len, size * L.wid, L.c1, L.c2, L.c3, bloom);
+          ctx.restore();
+        }
       }
 
-      // Сортируем от дальних к ближним для объёма
-      renderList.sort((a, b) => a.depth - b.depth);
-
-      for (let i = 0; i < renderList.length; i++) {
-        const d = renderList[i];
-        // Красивый переход: внутри глубокий бордово-красный, по краям светящийся розово-золотой
-        const rCol = Math.round(165 + d.edge * 90);
-        const gCol = Math.round(18 + d.edge * 105 * d.u);
-        const bCol = Math.round(45 + d.edge * 95 * d.u);
-        ctx.fillStyle = `rgba(${rCol},${gCol},${bCol},${d.alpha.toFixed(2)})`;
-        ctx.fillText(d.word, d.x, d.y);
-      }
-
-      // Золотистая светящаяся сердцевина
-      const coreR = 3.5 + bloom * 2.5;
+      // Светящаяся сердцевина
+      const coreR = 5 + bloom * 4;
+      const cg = ctx.createRadialGradient(0, 0, 1, 0, 0, coreR * 2.5);
+      cg.addColorStop(0, "#fff5cc");
+      cg.addColorStop(0.4, "rgba(255, 195, 110, 0.85)");
+      cg.addColorStop(1, "rgba(255, 120, 140, 0)");
+      ctx.fillStyle = cg;
       ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffe6b3";
+      ctx.arc(0, 0, coreR * 2.5, 0, Math.PI * 2);
       ctx.fill();
 
-      requestAnimationFrame(draw);
+      ctx.restore();
+
+      requestAnimationFrame(frame);
     }
 
-    requestAnimationFrame(draw);
+    requestAnimationFrame(frame);
   </script>
 </body>
 </html>
